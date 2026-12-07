@@ -1,0 +1,69 @@
+--- vendor/poki/core/src/sign/generic.rs
++++ vendor/poki/core/src/sign/generic.rs
+@@ -130,13 +130,21 @@
+             result.insert(KEYCHAIN_GROUPS.into(), vec![Value::from(profile.app_id.clone())].into());
+         }
+     }
+     if bundle.requested.contains_key(KEYCHAIN_GROUPS) && !result.contains_key(KEYCHAIN_GROUPS) {
+-        return Err(Error::Capability(KEYCHAIN_GROUPS.into()));
++        // 免费/普通开发者账号拿不到自定义钥匙串组。此时应当裁剪而不是中止：
++        // App 会退回以自身 application-identifier 作为默认访问组，登录态仍然可用。
++        eprintln!("isign: 账号未提供 {KEYCHAIN_GROUPS}，已从签名 entitlements 中裁剪");
+     }
+     for (key, value) in &bundle.requested {
+         if [APP_IDENTIFIER, TEAM_IDENTIFIER, KEYCHAIN_GROUPS, DEBUGGING].contains(&key.as_str()) { continue; }
+-        if profile.entitlements.get(key) != Some(value) { return Err(Error::Capability(key.clone())); }
++        if profile.entitlements.get(key) != Some(value) {
++            // 描述文件没有授予这项能力（aps-environment / associated-domains / NFC /
++            // application-groups / applesignin 等都是常见情况）。裁剪后继续签名，
++            // 而不是中止：App 仍能启动，只是对应功能不可用。
++            eprintln!("isign: 账号未提供 {key}，已从签名 entitlements 中裁剪（{value:?}）");
++            continue;
++        }
+         result.insert(key.clone(), value.clone());
+     }
+     Ok(result)
+ }
+@@ -161,9 +169,13 @@
+         let private = value.as_array().is_some_and(|groups| groups.iter().all(|group| {
+             group.as_string().is_some_and(|group| Some(group) == original &&
+                 group.split_once('.').map(|(_, id)| id) == Some(bundle_id))
+         }));
+-        if !private { return Err(Error::Capability(KEYCHAIN_GROUPS.into())); }
++        if !private {
++            // 共享钥匙串组只能由原开发团队的描述文件授权，重签名必定拿不到。
++            // 这里降级为提示：后续 checked_entitlements 会把它裁掉。
++            eprintln!("isign: 原始 {KEYCHAIN_GROUPS} 含共享组，重签名后只保留自身组");
++        }
+     }
+     Ok(())
+ }
+ 
+@@ -312,14 +324,23 @@
+         assert!(matches!(executable_entitlements(&arm64_binary(true)), Err(Error::EncryptedIpa)));
+     }
+ 
+     #[test]
+-    fn refuses_a_capability_missing_from_the_new_profile() {
++    fn trims_a_capability_missing_from_the_new_profile() {
+         let mut bundle = Bundle { rel: String::new(), path: Default::default(), name: "Fixture".into(),
+             old_id: "org.example.fixture".into(), new_id: "org.example.fixture.isign-TEAM".into(), requested: Dictionary::new() };
+         let profile = profile::Profile { uuid: String::new(), name: String::new(), team_id: "TEAM".into(),
+             app_id: format!("TEAM.{}", bundle.new_id), entitlements: Dictionary::new(), expires_at: i64::MAX, raw: vec![] };
+         assert!(checked_entitlements(&bundle, &profile).is_ok());
++
++        // 账号给不了 aps-environment：应当被裁掉，而不是让整个签名失败
+         bundle.requested.insert("aps-environment".into(), "production".into());
+-        assert!(matches!(checked_entitlements(&bundle, &profile), Err(Error::Capability(_))));
+-    }
+-}
++        let trimmed = checked_entitlements(&bundle, &profile).expect("缺少能力时应裁剪而不是中止");
++        assert!(!trimmed.contains_key("aps-environment"));
++        assert_eq!(trimmed.get(APP_IDENTIFIER).and_then(Value::as_string), Some(profile.app_id.as_str()));
++
++        // 钥匙串组同样只裁剪
++        bundle.requested.insert(KEYCHAIN_GROUPS.into(), Value::Array(vec!["TEAM.org.example.fixture".into()]));
++        let trimmed = checked_entitlements(&bundle, &profile).expect("钥匙串组缺失时也应裁剪");
++        assert!(!trimmed.contains_key(KEYCHAIN_GROUPS));
++    }
++}
