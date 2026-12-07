@@ -1,0 +1,347 @@
+<Window x:Class="iSignStudio.Desktop.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="iSign Studio · 签名权限诊断版" Width="1060" Height="800" MinWidth="820" MinHeight="630"
+    Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}"
+    FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14"
+    WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="FileDrop" UseLayoutRounding="True">
+  <Window.Resources>
+    <SolidColorBrush x:Key="CanvasBrush" Color="#F2F5FA"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#18243A"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#465874"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#D4DDEA"/>
+    <SolidColorBrush x:Key="TintBrush" Color="#E7EEFA"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#174DAD"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#2358BA"/>
+
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="20"/>
+    </Style>
+    <Style x:Key="PageTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="22"/>
+      <Setter Property="FontWeight" Value="DemiBold"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="23"/>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+      <Setter Property="Padding" Value="15,8"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Chrome" CornerRadius="7" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}"
+                    Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+                <Setter TargetName="Chrome" Property="Opacity" Value="0.90"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Chrome" Property="Opacity" Value="0.76"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Chrome" Property="Opacity" Value="0.55"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontWeight" Value="DemiBold"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+      <Setter Property="Padding" Value="9,7"/>
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style TargetType="PasswordBox">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+      <Setter Property="Padding" Value="9,7"/>
+      <Setter Property="MinHeight" Value="36"/>
+    </Style>
+    <Style TargetType="ListView">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+      <Setter Property="MinHeight" Value="140"/>
+    </Style>
+    <Style TargetType="GridViewColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource TintBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+      <Setter Property="Padding" Value="7,8"/>
+    </Style>
+    <Style TargetType="TabItem">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TabItem">
+            <Border x:Name="Tab" Padding="15,10" Margin="0,0,5,8" Background="Transparent" CornerRadius="7">
+              <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Tab" Property="Background" Value="{DynamicResource TintBrush}"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Tab" Property="Background" Value="{DynamicResource TintBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+                <Setter Property="FontWeight" Value="DemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <Grid Margin="26,20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,18">
+      <Button x:Name="ThemeButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"
+              Content="深色模式" Click="Theme"/>
+      <StackPanel>
+        <TextBlock Text="iSign Studio" FontSize="34" FontWeight="Bold"/>
+        <TextBlock Style="{StaticResource Hint}" Text="在 Windows 上管理 iPhone 应用、签名和续签"/>
+      </StackPanel>
+    </DockPanel>
+
+    <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="0"
+                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="IPA 管理">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="导入 IPA"/>
+                <TextBlock Style="{StaticResource Hint}" Text="拖入一个 IPA 或从电脑选择文件，导入后会显示版本、支持的 iOS 和 SHA-256。"/>
+                <WrapPanel Margin="0,14,0,4">
+                  <Button Style="{StaticResource Primary}" Content="选择 IPA" Click="Choose"/>
+                  <Button Content="加载官方 Poki 0.4.2 Beta 2" Click="Download"/>
+                </WrapPanel>
+                <TextBox Text="{Binding Ipa, Mode=OneWay}" IsReadOnly="True" AutomationProperties.Name="导入的 IPA 路径"/>
+                <TextBlock Text="{Binding IpaDetails}" TextWrapping="Wrap" LineHeight="24"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="设备管理">
+        <Border Style="{StaticResource Card}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top">
+              <TextBlock Style="{StaticResource PageTitle}" Text="连接 iPhone"/>
+              <TextBlock Style="{StaticResource Hint}" Text="解锁手机并接上数据线。如果这里找不到手机，先在 Apple Devices 或 iTunes 里检查连接。"/>
+              <WrapPanel Margin="0,14,0,6">
+                <Button Style="{StaticResource Primary}" Content="刷新设备" Click="RefreshDevices"/>
+                <Button Content="配对所选设备" Click="PairDevice"/>
+                <Button Content="复制所选 UDID" Click="CopyUdid"/>
+                <Button Content="下载 Apple Devices" Click="AppleDevices"/>
+              </WrapPanel>
+            </StackPanel>
+            <ListView ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" SelectionMode="Single" AutomationProperties.Name="已找到的设备">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Header="设备" Width="155" DisplayMemberBinding="{Binding Name}"/>
+                  <GridViewColumn Header="iOS" Width="65" DisplayMemberBinding="{Binding Ios}"/>
+                  <GridViewColumn Header="连接" Width="65" DisplayMemberBinding="{Binding Connection}"/>
+                  <GridViewColumn Header="信任状态" Width="110" DisplayMemberBinding="{Binding Pairing}"/>
+                  <GridViewColumn Header="UDID" Width="285" DisplayMemberBinding="{Binding Phone.Udid}"/>
+                </GridView>
+              </ListView.View>
+            </ListView>
+          </DockPanel>
+        </Border>
+      </TabItem>
+
+      <TabItem x:Name="AccountTab" Header="Apple 账号">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+              <StackPanel>
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource TintBrush}" CornerRadius="8"
+                          VerticalAlignment="Top" Padding="11,5">
+                    <TextBlock Text="{Binding AccountStatus}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="DemiBold"/>
+                  </Border>
+                  <TextBlock Style="{StaticResource PageTitle}" Text="Apple 账号"/>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding AccountDetail}" Margin="0,0,0,12"/>
+                <WrapPanel>
+                  <Button x:Name="CheckLoginButton" Style="{StaticResource Primary}" Content="检查登录"
+                          Visibility="Collapsed" Click="CheckLogin"/>
+                  <Button x:Name="EditLoginButton" Content="重新登录或换账号" Visibility="Collapsed" Click="EditLogin"/>
+                  <Button x:Name="SignOutButton" Content="退出本机账号" Visibility="Collapsed" Click="SignOut"/>
+                </WrapPanel>
+
+                <StackPanel x:Name="LoginForm" Visibility="Collapsed" HorizontalAlignment="Left" Width="380" Margin="0,8,0,0">
+                  <Label Content="Apple 账号" Target="{Binding ElementName=Email}" Foreground="{DynamicResource TextBrush}" Padding="0,0,0,4"/>
+                  <TextBox x:Name="Email"/>
+                  <Label Content="密码" Target="{Binding ElementName=Password}" Foreground="{DynamicResource TextBrush}" Padding="0,4,0,4"/>
+                  <PasswordBox x:Name="Password" Margin="0,0,0,10"/>
+                  <Button Style="{StaticResource Primary}" Content="登录 Apple" Click="Login"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="密码不会保存在电脑上。登录状态由 Windows 凭据管理器保存。"/>
+                </StackPanel>
+
+                <StackPanel x:Name="VerificationForm" Visibility="Collapsed" HorizontalAlignment="Left" Width="250" Margin="0,10,0,0">
+                  <Label Content="Apple 的 6 位验证码" Target="{Binding ElementName=Code}" Foreground="{DynamicResource TextBrush}" Padding="0,0,0,4"/>
+                  <TextBox x:Name="Code" MaxLength="6"/>
+                  <Button Style="{StaticResource Primary}" Content="确认验证码" Click="FinishLogin"/>
+                </StackPanel>
+
+                <StackPanel x:Name="TeamPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                  <Label Content="签名团队" Target="{Binding ElementName=TeamList}" Foreground="{DynamicResource TextBrush}" Padding="0,0,0,4"/>
+                  <DockPanel LastChildFill="True" MaxWidth="650" HorizontalAlignment="Left">
+                    <Button DockPanel.Dock="Right" Content="保存团队" Margin="8,0,0,0" Click="SelectTeam"/>
+                    <ComboBox x:Name="TeamList" DisplayMemberPath="Label" MinWidth="360" Padding="6"
+                              MinHeight="36" VerticalContentAlignment="Center"/>
+                  </DockPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+              <StackPanel>
+                <TextBlock Text="Apple 已登记设备" FontSize="17" FontWeight="DemiBold" Margin="0,0,0,7"/>
+                <TextBlock Style="{StaticResource Hint}" Text="查询当前签名团队在 Apple 开发者服务中的设备记录，用来核对 7460 错误。"/>
+                <Button Content="查询已登记设备" Click="RefreshPortalDevices" Margin="0,12,0,4"/>
+                <ListView ItemsSource="{Binding PortalDevices}" AutomationProperties.Name="Apple 已登记设备">
+                  <ListView.View>
+                    <GridView>
+                      <GridViewColumn Header="名称" Width="155" DisplayMemberBinding="{Binding Name}"/>
+                      <GridViewColumn Header="UDID" Width="285" DisplayMemberBinding="{Binding Udid}"/>
+                      <GridViewColumn Header="设备 ID" Width="160" DisplayMemberBinding="{Binding DeviceId}"/>
+                    </GridView>
+                  </ListView.View>
+                </ListView>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="第三方认证服务" FontSize="17" FontWeight="DemiBold" Margin="0,0,0,7"/>
+                <TextBlock Text="{Binding Text, ElementName=Anisette}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,0,8"/>
+                <CheckBox x:Name="Consent" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8"
+                          AutomationProperties.Name="同意使用第三方认证服务">
+                  <TextBlock Text="同意使用这个 Anisette 服务。它会处理认证材料并看到本机 IP 地址，密码只发给 Apple。" TextWrapping="Wrap"/>
+                </CheckBox>
+                <Expander x:Name="ServiceSettings" Header="查看或更改服务地址" Foreground="{DynamicResource TextBrush}">
+                  <StackPanel Margin="0,8,0,0">
+                    <Label Content="Anisette 服务地址" Target="{Binding ElementName=Anisette}" Foreground="{DynamicResource TextBrush}" Padding="0,0,0,4"/>
+                    <TextBox x:Name="Anisette"/>
+                  </StackPanel>
+                </Expander>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="签名与安装">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+            <StackPanel>
+              <TextBlock Style="{StaticResource PageTitle}" Text="签名与安装"/>
+              <TextBlock Style="{StaticResource Hint}" Text="选好 IPA 后，可以签名并保存文件，或将签名后的应用装到所选 iPhone。"/>
+              <Border Background="{DynamicResource TintBrush}" CornerRadius="8" Padding="12"
+                      Margin="0,12,0,14">
+                <StackPanel>
+                  <TextBlock Text="{Binding AccountStatus}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="DemiBold"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="{Binding AccountDetail}" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Border>
+              <WrapPanel Margin="0,0,0,5">
+                <Button Style="{StaticResource Primary}" Content="签名并安装到 iPhone" Click="Install"/>
+                <Button Content="仅签名并保存 IPA" Click="Sign"/>
+              </WrapPanel>
+              <TextBlock Style="{StaticResource Hint}" Text="安装前请在设备管理选中手机。iPhone 可能会要求开启开发者模式或确认开发者信任。免费账号签名通常有效 7 天。"/>
+              <Button Content="打开 Poki 使用文档" Click="Docs" Margin="0,14,0,0"/>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="续签中心">
+        <Border Style="{StaticResource Card}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top">
+              <TextBlock Style="{StaticResource PageTitle}" Text="Poki 续签"/>
+              <TextBlock Style="{StaticResource Hint}" Text="选择一条 Poki 记录。开启自动续签后，软件每 15 分钟检查一次，到期不足两天时续签并覆盖安装。关闭软件或电脑休眠时暂停。"/>
+              <WrapPanel Margin="0,14,0,6">
+                <Button Style="{StaticResource Primary}" Content="刷新签名记录" Click="RefreshRenewals"/>
+                <Button Content="手动续签所选设备" Click="RenewDevice"/>
+                <Button Content="开启自动续签" Click="EnableAutoRenew"/>
+                <Button Content="关闭自动续签" Click="DisableAutoRenew"/>
+              </WrapPanel>
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{Binding AutoRenewStatus}"/>
+            <ListView ItemsSource="{Binding Renewals}" SelectedItem="{Binding SelectedRenewal}" SelectionMode="Single" AutomationProperties.Name="Poki 续签记录">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Header="设备" Width="140" DisplayMemberBinding="{Binding PhoneName}"/>
+                  <GridViewColumn Header="Poki 版本" Width="105" DisplayMemberBinding="{Binding BuildLabel}"/>
+                  <GridViewColumn Header="到期时间" Width="150" DisplayMemberBinding="{Binding Expiry}"/>
+                  <GridViewColumn Header="UDID" Width="285" DisplayMemberBinding="{Binding Udid}"/>
+                </GridView>
+              </ListView.View>
+            </ListView>
+          </DockPanel>
+        </Border>
+      </TabItem>
+
+      <TabItem Header="日志与诊断">
+        <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Style="{StaticResource PageTitle}" Text="日志与诊断"/>
+            <TextBlock Style="{StaticResource Hint}" Text="操作结果显示在窗口底部。你可以把出错步骤和错误类型发给支持人员。"/>
+            <WrapPanel Margin="0,14,0,0">
+              <Button Style="{StaticResource Primary}" Content="查询签名名额" Click="CheckAppIds"/>
+              <Button Content="检查签名引擎" Click="CheckEngine"/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </TabItem>
+    </TabControl>
+
+    <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="15,10">
+      <StackPanel>
+        <ProgressBar Height="4" Margin="0,0,0,8" Minimum="0" Maximum="100"
+                     Value="{Binding Progress}" IsIndeterminate="{Binding Busy}"
+                     Foreground="{StaticResource AccentBrush}" Background="{DynamicResource TintBrush}"/>
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontWeight="DemiBold" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="{Binding Output}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

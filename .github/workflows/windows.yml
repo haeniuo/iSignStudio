@@ -1,0 +1,60 @@
+name: Windows x64 build and tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: dtolnay/rust-toolchain@1.100.0
+      - name: Build real Rust engine
+        run: cargo build --locked --release --manifest-path vendor/poki/Cargo.toml -p poki-setup-bridge
+      - name: Rust tests
+        run: cargo test --locked --manifest-path vendor/poki/Cargo.toml -p poki-setup-core -p poki-setup-bridge
+      - name: Download official test IPA
+        run: python scripts/download-test-ipa.py
+      - name: .NET unit and real-engine integration tests
+        shell: pwsh
+        run: |
+          $env:ISIGN_ENGINE = "$pwd/vendor/poki/target/release/isign-engine.exe"
+          $env:ISIGN_TEST_IPA = "$pwd/artifacts/Poki-external-0.4.2-1515.ipa"
+          dotnet test tests/iSignStudio.Tests --logger "trx;LogFileName=windows.trx" --results-directory artifacts/tests
+      - name: Publish WPF
+        run: dotnet publish src/iSignStudio.Desktop -c Release -r win-x64 --self-contained true -o artifacts/publish
+      - name: Assemble package and licenses
+        shell: pwsh
+        run: |
+          Copy-Item vendor/poki/target/release/isign-engine.exe artifacts/publish/
+          Copy-Item LICENSE,README.md,UPSTREAM.md,THIRD-PARTY.md artifacts/publish/
+          Copy-Item docs artifacts/publish/docs -Recurse
+      - name: Startup smoke check (does not test an iPhone)
+        shell: pwsh
+        run: |
+          $p = Start-Process artifacts/publish/iSignStudio.exe -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) { throw "WPF exited during startup: $($p.ExitCode)" }
+          Stop-Process -Id $p.Id
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" packaging/iSignStudio.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+          Compress-Archive artifacts/publish/* artifacts/iSignStudio-portable-x64.zip
+          Get-FileHash artifacts/iSignStudio-Setup-x64.exe,artifacts/iSignStudio-portable-x64.zip -Algorithm SHA256 | Format-List | Out-File artifacts/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iSignStudio-windows-x64-test-build
+          path: |
+            artifacts/iSignStudio-Setup-x64.exe
+            artifacts/iSignStudio-portable-x64.zip
+            artifacts/SHA256.txt
+            artifacts/tests/

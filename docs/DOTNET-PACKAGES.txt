@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  Restored /workspace/iSignStudio/src/iSignStudio.Core/iSignStudio.Core.csproj (in 430 ms).
+  Restored /workspace/iSignStudio/src/iSignStudio.Desktop/iSignStudio.Desktop.csproj (in 436 ms).
+Project 'iSignStudio.Desktop' has the following package references
+   [net10.0-windows]: 
+   Transitive Package                     Resolved
+   > Microsoft.Data.Sqlite                10.0.15 
+   > Microsoft.Data.Sqlite.Core           10.0.15 
+   > SQLitePCLRaw.bundle_e_sqlite3        2.1.13  
+   > SQLitePCLRaw.core                    2.1.13  
+   > SQLitePCLRaw.lib.e_sqlite3           2.1.13  
+   > SQLitePCLRaw.provider.e_sqlite3      2.1.13  
+
