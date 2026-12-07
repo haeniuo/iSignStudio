@@ -1,0 +1,28 @@
+# 编译产物
+**/bin/
+**/obj/
+**/target/
+artifacts/*
+!artifacts/.gitkeep
+.vs/
+
+# 签名材料与凭据（严禁提交）
+*.ipa
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.secret
+.env
+.env.*
+
+# 临时与备份文件
+*.orig
+*.rej
+*.user
+*.suo
+*.log
+Thumbs.db
+.DS_Store
+desktop.ini
